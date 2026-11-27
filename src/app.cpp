@@ -3,6 +3,7 @@
 #include <drogular/developer_tools/diagnostics_page.hpp>
 #include <drogular/developer_tools/diagnostics_resources.hpp>
 #include <drogular/developer_tools/runtime_diagnostics_contributor.hpp>
+#include <drogular/developer_tools/infrastructure_diagnostics_contributor.hpp>
 #include <drogular/interactions_resources.hpp>
 #include <drogular/localization_resources.hpp>
 #include <drogular/job_client_resources.hpp>
@@ -180,6 +181,10 @@ ApplicationInspection App::inspect() const {
         runtimeDiagnostics_,
         &processMetrics_,
         &processMetricsHistory_)
+    .contribute(result);
+
+    InfrastructureDiagnosticsContributor(
+        healthEndpointsEnabled_, router_.authenticationConfigured())
     .contribute(result);
 
     const auto contributors =

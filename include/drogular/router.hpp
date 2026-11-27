@@ -87,6 +87,13 @@ public:
         securityConfig_->pipeline = std::move(pipeline);
     }
 
+    /**
+     * Diagnostic configuration only: never exposes adapters or credentials.
+     */
+    [[nodiscard]] bool authenticationConfigured() const noexcept {
+        return static_cast<bool>(securityConfig_->pipeline);
+    }
+
     const std::vector<RouteInspection>& routes() const { return routes_; }
 
 private:

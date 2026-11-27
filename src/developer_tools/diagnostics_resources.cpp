@@ -431,6 +431,52 @@ const builtInRenderers = new Map([
             ['Redirects', data.redirects]
         ]);
     }],
+    ['drogular.authentication', (container, section) => {
+        const data = section.data && typeof section.data === 'object' ? section.data : {};
+        container.innerHTML = metricCards([
+            ['Authentication pipeline', data.pipelineConfigured ? 'Configured' : 'Not configured']
+        ]);
+    }],
+    ['drogular.health', (container, section) => {
+        const data = section.data && typeof section.data === 'object' ? section.data : {};
+        if (!data.enabled) {
+            container.innerHTML = metricCards([['Health endpoints', 'Disabled']]);
+            return;
+        }
+        // Request readiness separately: never run potentially slow dependency checks
+        // while producing /__drogular/inspection on Drogon's event loop.
+        container.innerHTML = metricCards([
+            ['Liveness', 'Enabled'], ['Readiness', 'Checking…']
+        ]);
+        fetch(data.readinessEndpoint, {cache: 'no-store', headers: {Accept: 'application/json'}})
+            .then(async response => {
+                const report = await response.json();
+                // Only known status strings may be displayed. No internal messages.
+                const status = ['healthy', 'degraded', 'unhealthy'].includes(report.status)
+                    ? report.status : 'unknown';
+                const checks = Array.isArray(report.checks) ? report.checks : [];
+                if (!container.isConnected) return;
+                container.innerHTML = metricCards([
+                    ['Liveness', 'Enabled'],
+                    ['Readiness', status + ' (HTTP ' + response.status + ')'],
+                    ['Dependency checks', checks.length]
+                ]) + (checks.length ? table([
+                    {label: 'Check', key: 'name'},
+                    {label: 'Status', key: 'status'},
+                    {label: 'Duration (ms)', key: 'durationMs'}
+                ], checks.map(check => ({
+                    name: String(check.name ?? ''),
+                    status: String(check.status ?? ''),
+                    durationMs: Number.isFinite(Number(check.durationMs))
+                        ? Number(check.durationMs) : 0
+                }))) : '');
+            })
+            .catch(() => {
+                if (container.isConnected) container.innerHTML = metricCards([
+                    ['Liveness', 'Enabled'], ['Readiness', 'Unavailable']
+                ]);
+            });
+    }],
     ['drogular.process', (container, section) => {
         // SVG history uses DOM elements rather than generated HTML; only numeric
         // samples are accepted, and gaps in CPU sampling remain gaps.
