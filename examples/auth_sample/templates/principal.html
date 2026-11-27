@@ -1,0 +1,10 @@
+<h2>Authenticated Principal</h2>
+<p>Issuer: {{ issuer }}</p>
+<p>Subject: {{ subject }}</p>
+<p>Administrator:</p>
+@if(isAdmin)
+<p>Yes</p>
+@else
+<p>No</p>
+@endif
+<p>This page requires an authenticated Principal using the new route policy.</p>

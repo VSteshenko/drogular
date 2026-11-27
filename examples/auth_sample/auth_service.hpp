@@ -16,6 +16,11 @@ public:
     ) const;
 
     /**
+     * Looks up a demo account from trusted application data.
+     */
+    std::optional<AuthUser> findUser(const std::string& username) const;
+
+    /**
      * Returns true when the user has the given role.
      */
     bool hasRole(

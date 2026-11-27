@@ -31,3 +31,13 @@ bool AuthService::hasRole(
 ) const {
     return user.role == role;
 }
+
+std::optional<AuthUser> AuthService::findUser(const std::string& username) const {
+    if (username == "admin") {
+        return AuthUser{.id = 1, .username = "admin", .role = "admin"};
+    }
+    if (username == "user") {
+        return AuthUser{.id = 2, .username = "user", .role = "user"};
+    }
+    return std::nullopt;
+}
