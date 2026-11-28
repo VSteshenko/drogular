@@ -184,3 +184,54 @@ TEST(CoreHttpAuthenticationIntegration, ErrorResponsesDoNotExposeDetailsOrPermit
         EXPECT_EQ(response->body().find("x-test-identity"), std::string::npos);
     }
 }
+
+TEST(CoreHttpAuthenticationIntegration, RejectedReauthenticationClearsPreviousIdentity) {
+    auto request = drogon::HttpRequest::newHttpRequest();
+    request->addHeader("x-test-identity", "alice");
+    auto state = requestState(request);
+    const auto configuration = withHeaderAdapter();
+
+    EXPECT_FALSE(detail::authenticateAndAuthorize(
+        state, configuration, HttpSecurityPolicy::authenticated()));
+    ASSERT_TRUE(state->securityContext().principal());
+    EXPECT_EQ(state->securityContext().principal()->id().subject, "alice");
+
+    // The test deliberately reuses the same request-scoped state to exercise
+    // the fail-closed boundary; production routing normally creates a fresh one.
+    state->setRequest(drogon::HttpRequest::newHttpRequest());
+    EXPECT_EQ(detail::authenticateAndAuthorize(
+        state, configuration, HttpSecurityPolicy::authenticated()),
+        std::optional<int>{401});
+    EXPECT_FALSE(state->securityContext().authenticated());
+    EXPECT_FALSE(state->securityContext().principal());
+}
+
+TEST(CoreHttpAuthenticationIntegration, ProviderFailureClearsPreviousIdentity) {
+    auto request = drogon::HttpRequest::newHttpRequest();
+    request->addHeader("x-test-identity", "alice");
+    auto state = requestState(request);
+    const auto configuration = withHeaderAdapter();
+    EXPECT_FALSE(detail::authenticateAndAuthorize(state, configuration, {}));
+    ASSERT_TRUE(state->securityContext().principal());
+
+    auto unavailable = drogon::HttpRequest::newHttpRequest();
+    unavailable->addHeader("x-test-identity", "unavailable");
+    state->setRequest(unavailable);
+    EXPECT_EQ(detail::authenticateAndAuthorize(state, configuration, {}),
+              std::optional<int>{503});
+    EXPECT_FALSE(state->securityContext().authenticated());
+}
+
+TEST(CoreHttpAuthenticationIntegration, MissingPipelineNeverRetainsPreviousIdentity) {
+    auto request = drogon::HttpRequest::newHttpRequest();
+    request->addHeader("x-test-identity", "alice");
+    auto state = requestState(request);
+    EXPECT_FALSE(detail::authenticateAndAuthorize(state, withHeaderAdapter(), {}));
+    ASSERT_TRUE(state->securityContext().principal());
+
+    const HttpSecurityConfiguration withoutPipeline{};
+    EXPECT_EQ(detail::authenticateAndAuthorize(
+        state, withoutPipeline, HttpSecurityPolicy::authenticated()),
+        std::optional<int>{401});
+    EXPECT_FALSE(state->securityContext().authenticated());
+}

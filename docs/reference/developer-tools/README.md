@@ -50,6 +50,13 @@ app.profile(drogular::ApplicationProfile::Development);
 
 `enableInspection()` can be used when only the machine-readable inspection contract is required, without the browser diagnostics page.
 
+**Security boundary:** These endpoints do not inherit `securePage()` / `secureAction()`
+policies. Do not expose Developer Tools or inspection to untrusted clients.
+Enable them only in controlled environments, or restrict access separately
+at a trusted reverse proxy/network boundary. Inspection contains runtime and
+configuration metadata even though authentication diagnostics omit credentials,
+Principal data, roles and claims.
+
 ## Extension Flow
 
 A custom section is normally added in two independent steps:

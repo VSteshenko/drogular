@@ -82,6 +82,10 @@ private:
     const std::shared_ptr<RequestContextState>& state,
     const security::HttpSecurityConfiguration& configuration,
     const security::HttpSecurityPolicy& policy) {
+    // Fail closed on every evaluation. A request state may be reused by an
+    // integration or test harness; a previous successful identity must never
+    // survive a later rejected credential, missing pipeline or adapter error.
+    state->setSecurityContext(security::SecurityContext::anonymous());
     try {
         if (configuration.pipeline) {
             HttpAuthenticationRequest facade(state->request(), state->services());

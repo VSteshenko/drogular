@@ -24,6 +24,10 @@ Do not mutate the pipeline after starting the server. Both page and action
 handlers receive `SecurityContext` through the existing request-scoped state;
 `ActionContext::principal()` and `RenderContext::principal()` remain read-only.
 The context is authenticated before the route handler or page renderer executes.
+Each authentication evaluation starts with an anonymous identity snapshot; if
+credentials are rejected or the provider fails, any previously attached Principal
+is cleared. Request state normally has one HTTP request lifetime, but this
+fail-closed invariant also protects integrations that reevaluate a context.
 
 ## Request credentials
 
@@ -73,8 +77,8 @@ adapters must verify their own credentials before producing a Principal.
 verified server-side session lookup, pipeline and route policy evaluation
 **together** (without starting a network listener). It covers anonymous 401,
 authenticated role/permission decisions, invalid-credential fail-closed behavior,
-provider 503, untrusted cookie identifiers, request isolation and the generic
-non-cacheable error responses. The existing unit tests separately cover
+provider 503, untrusted cookie identifiers, request isolation, reauthentication
+fail-closed behavior and the generic non-cacheable error responses. The existing unit tests separately cover
 adapter result validation, exceptions, typed claims and request context lifetime.
 
 **Security boundaries:** Never register a protected resource only as a public
