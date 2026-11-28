@@ -1,8 +1,11 @@
 #include "admin_page.hpp"
+#include "authentication_methods_page.hpp"
 #include "auth_service.hpp"
 #include "home_page.hpp"
 #include "dashboard_page.hpp"
 #include "demo_authentication_adapter.hpp"
+#include "demo_api_key_adapter.hpp"
+#include "demo_jwt_adapter.hpp"
 #include "principal_page.hpp"
 #include "staff_page.hpp"
 #include "reports_page.hpp"
@@ -14,6 +17,8 @@
 #include <drogular/security/http_security_policy.hpp>
 
 #include <memory>
+#include <cstdlib>
+#include <string>
 
 #include <drogon/drogon.h>
 
@@ -43,12 +48,22 @@ int main()
     auto authPipeline = std::make_shared<drogular::security::AuthenticationPipeline>();
     authPipeline->add(std::make_shared<DemoAuthenticationAdapter>(
         std::make_shared<AuthService>()));
+    // These optional methods are enabled only when configured via environment.
+    // Never ship working keys or signing secrets in a public demo.
+    if (const char* key = std::getenv("DG_AUTH_SAMPLE_API_KEY")) {
+        authPipeline->add(std::make_shared<DemoApiKeyAdapter>(std::string{key}));
+    }
+    if (const char* secret = std::getenv("DG_AUTH_SAMPLE_JWT_SECRET")) {
+        authPipeline->add(std::make_shared<DemoJwtAdapter>(
+            std::make_shared<AuthService>(), std::string{secret}));
+    }
     app.authenticationPipeline(authPipeline);
 
     app.templateRoot("examples/auth_sample/templates")
         .templateCache(false);
 
     app.page<HomePage>("/");
+    app.page<AuthenticationMethodsPage>("/authentication-methods");
     app.page<LoginPage>("/login");
     app.page<DashboardPage>("/dashboard");
     app.page<AdminPage>("/admin"); // Legacy session-based example

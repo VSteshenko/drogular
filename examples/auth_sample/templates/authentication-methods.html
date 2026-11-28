@@ -1,0 +1,34 @@
+<h2>Authentication methods</h2>
+<p>This sample demonstrates how different credentials become one immutable Principal.
+The same route policies then enforce roles and permissions.</p>
+
+<h3>Session cookie (browser)</h3>
+<p>Use <a href="/login">Login</a> and then visit <a href="/principal">Principal</a>.
+The server resolves the session; roles come from the trusted demo user directory.</p>
+
+<h3>API Key (service identity)</h3>
+<p>Set <code>DG_AUTH_SAMPLE_API_KEY</code> to a random value of at least 32 characters
+before starting the sample. Then call:</p>
+<pre>curl -i -H 'X-API-Key: YOUR_DEMO_KEY' http://localhost:8081/reports</pre>
+<p>This creates a service Principal with <code>reports:read</code>; it does not grant admin access.</p>
+
+<h3>JWT Bearer (user identity)</h3>
+<p>Set <code>DG_AUTH_SAMPLE_JWT_SECRET</code> to a strong random secret of at least
+32 characters before starting the sample. Generate a short-lived HS256 token
+locally using the documented development script, then call:</p>
+<pre>curl -i -H 'Authorization: Bearer YOUR_DEMO_JWT' http://localhost:8081/principal</pre>
+<p>The JWT must have issuer <code>auth-sample</code>, audience <code>auth-sample-api</code>,
+known subject <code>user</code> or <code>admin</code>, and a valid expiration.
+Roles are looked up server-side rather than taken from JWT role claims.</p>
+
+<h3>Authorization</h3>
+<p><a href="/principal">/principal</a> requires a verified identity,
+<a href="/staff">/staff</a> requires the admin role,
+and <a href="/reports">/reports</a> requires reports:read.</p>
+<p>Missing credentials yield 401, insufficient privileges yield 403.
+Rejected credentials fail closed and do not fall back to another authentication method.</p>
+
+<h3>Out of scope</h3>
+<p>HTTP Basic is a legacy teaching example and requires HTTPS. OAuth2 Authorization Code
+and OpenID Connect require a separate provider integration with PKCE, state, nonce and JWKS.
+This sample is not an OAuth2 or OIDC provider.</p>

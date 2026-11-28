@@ -115,6 +115,7 @@ add_executable(drogular_tests
     auth_sample/auth_sample_dashboard_page_tests.cpp
     auth_sample/auth_sample_admin_page_tests.cpp
     auth_sample/auth_sample_demo_authentication_adapter_tests.cpp
+    auth_sample/auth_sample_multi_method_tests.cpp
     # repository_sample
     repository_sample/repository_sample_user_repository_tests.cpp
     repository_sample/repository_sample_users_page_tests.cpp
@@ -126,10 +127,18 @@ target_compile_definitions(drogular_tests
     DROGULAR_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 
+# AuthSample multi-method tests compile API Key/JWT demo adapters directly.
+# They use SHA256, HMAC and CRYPTO_memcmp from OpenSSL Crypto.
+find_package(OpenSSL
+    REQUIRED
+        COMPONENTS Crypto
+)
+
 target_link_libraries(drogular_tests
     PRIVATE
     Drogular::drogular
     GTest::gtest_main
+    OpenSSL::Crypto
 )
 
 target_include_directories(drogular_tests
