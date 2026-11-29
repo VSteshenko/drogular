@@ -1,0 +1,57 @@
+<h2>Authorization Playground</h2>
+<p>Explore how different authentication methods produce a Principal, and how
+Drogular's route policies evaluate identity, roles and permissions.</p>
+<p><strong>Educational preview:</strong> the result below is calculated in your browser
+using fixed demo profiles. It does not authenticate you or grant access. Real
+authorization happens on the server when you open a protected route.</p>
+
+<section aria-labelledby="playground-controls-heading">
+    <h3 id="playground-controls-heading">Choose a request</h3>
+    <div>
+        <label for="playground-identity">Credential / identity</label>
+        <select id="playground-identity">
+            <option value="anonymous">No credentials (anonymous)</option>
+            <option value="session-user">Session cookie — user</option>
+            <option value="session-admin">Session cookie — admin</option>
+            <option value="api-service">API Key — demo service</option>
+            <option value="jwt-user">JWT Bearer — user</option>
+            <option value="jwt-admin">JWT Bearer — admin</option>
+        </select>
+    </div>
+    <div>
+        <label for="playground-route">Protected route</label>
+        <select id="playground-route">
+            <option value="principal">/principal — authenticated identity</option>
+            <option value="staff">/staff — admin role</option>
+            <option value="reports">/reports — reports:read permission</option>
+        </select>
+    </div>
+    <div>
+        <label>
+            <input id="playground-invalid" type="checkbox">
+            Present invalid credentials (where applicable)
+        </label>
+    </div>
+</section>
+
+<section aria-live="polite" aria-atomic="true" aria-labelledby="playground-result-heading">
+    <h3 id="playground-result-heading">Expected server response</h3>
+    <p id="playground-status">401 Unauthorized</p>
+    <p id="playground-reason">Authentication required</p>
+    <dl>
+        <dt>Method</dt><dd id="playground-method">None</dd>
+        <dt>Principal</dt><dd id="playground-principal">None</dd>
+        <dt>Roles</dt><dd id="playground-roles">None</dd>
+        <dt>Permissions</dt><dd id="playground-permissions">None</dd>
+    </dl>
+    <p><a id="playground-real-route" href="/principal">Open the real protected route</a></p>
+</section>
+
+<h3>Verify with the actual Authentication Pipeline</h3>
+<p>Browser links use your <em>current</em> session, not the simulated identity.
+To test API Key and JWT requests, follow <a href="/authentication-methods">Authentication methods</a>
+and send the documented HTTP headers using curl. Do not paste credentials into this page.</p>
+<p>For demo identities: the ordinary user has no administrator role or report permission,
+the admin account has both, and the API Key service has only <code>reports:read</code>.
+A verified invalid credential is rejected (401) rather than falling back to another method.</p>
+<script defer src="/assets/authorization-playground.js"></script>

@@ -1,5 +1,6 @@
 #include "admin_page.hpp"
 #include "authentication_methods_page.hpp"
+#include "authorization_playground_page.hpp"
 #include "auth_service.hpp"
 #include "home_page.hpp"
 #include "dashboard_page.hpp"
@@ -64,6 +65,7 @@ int main()
 
     app.page<HomePage>("/");
     app.page<AuthenticationMethodsPage>("/authentication-methods");
+    app.page<AuthorizationPlaygroundPage>("/authorization-playground");
     app.page<LoginPage>("/login");
     app.page<DashboardPage>("/dashboard");
     app.page<AdminPage>("/admin"); // Legacy session-based example

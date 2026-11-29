@@ -116,6 +116,7 @@ add_executable(drogular_tests
     auth_sample/auth_sample_admin_page_tests.cpp
     auth_sample/auth_sample_demo_authentication_adapter_tests.cpp
     auth_sample/auth_sample_multi_method_tests.cpp
+    auth_sample/auth_sample_authorization_playground_tests.cpp
     # repository_sample
     repository_sample/repository_sample_user_repository_tests.cpp
     repository_sample/repository_sample_users_page_tests.cpp
