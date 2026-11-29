@@ -1,3 +1,4 @@
+#include "demo_authentication_adapter.hpp"
 #include "demo_api_key_adapter.hpp"
 #include "demo_jwt_adapter.hpp"
 
@@ -106,4 +107,79 @@ TEST(AuthSampleMultiMethodTests, InvalidJwtDoesNotFallBackToApiKey) {
     ASSERT_FALSE(result);
     EXPECT_EQ(result.error().code,
               drogular::security::AuthenticationErrorCode::InvalidCredentials);
+}
+
+TEST(AuthSampleMultiMethodTests, InvalidBearerCannotBeMaskedByValidSession) {
+    drogular::security::AuthenticationPipeline pipeline;
+    auto users = std::make_shared<AuthService>();
+    pipeline.add(std::make_shared<DemoAuthenticationAdapter>(users));
+    pipeline.add(std::make_shared<DemoApiKeyAdapter>(std::string(48, 'k')));
+    pipeline.add(std::make_shared<DemoJwtAdapter>(users, std::string(64, 's')));
+
+    CredentialRequest request;
+    request.sessionUser = "admin";
+    request.authorization = "Bearer invalid";
+    auto result = pipeline.authenticate(request);
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code,
+              drogular::security::AuthenticationErrorCode::InvalidCredentials);
+}
+
+TEST(AuthSampleMultiMethodTests, InvalidApiKeyCannotBeMaskedByValidSession) {
+    drogular::security::AuthenticationPipeline pipeline;
+    pipeline.add(std::make_shared<DemoAuthenticationAdapter>(
+        std::make_shared<AuthService>()));
+    pipeline.add(std::make_shared<DemoApiKeyAdapter>(std::string(48, 'k')));
+    CredentialRequest request;
+    request.sessionUser = "admin";
+    request.apiKey = std::string(48, 'x');
+    auto result = pipeline.authenticate(request);
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code,
+              drogular::security::AuthenticationErrorCode::InvalidCredentials);
+}
+
+TEST(AuthSampleMultiMethodTests, ValidApiKeyUsesServicePrincipalEvenWithSession) {
+    const std::string key(48, 'k');
+    drogular::security::AuthenticationPipeline pipeline;
+    pipeline.add(std::make_shared<DemoAuthenticationAdapter>(
+        std::make_shared<AuthService>()));
+    pipeline.add(std::make_shared<DemoApiKeyAdapter>(key));
+    CredentialRequest request;
+    request.sessionUser = "admin";
+    request.apiKey = key;
+    auto result = pipeline.authenticate(request);
+    ASSERT_TRUE(result);
+    ASSERT_TRUE(result->principal());
+    EXPECT_EQ(result->principal()->id().subject, "demo-service");
+    EXPECT_EQ(drogular::security::Authorization::requireRole(*result, "admin"),
+              drogular::security::AuthorizationDecision::Forbidden);
+}
+
+TEST(AuthSampleMultiMethodTests, AmbiguousExplicitHeadersAreRejected) {
+    drogular::security::AuthenticationPipeline pipeline;
+    auto users = std::make_shared<AuthService>();
+    pipeline.add(std::make_shared<DemoAuthenticationAdapter>(users));
+    pipeline.add(std::make_shared<DemoApiKeyAdapter>(std::string(48, 'k')));
+    pipeline.add(std::make_shared<DemoJwtAdapter>(users, std::string(64, 's')));
+    CredentialRequest request;
+    request.sessionUser = "admin";
+    request.apiKey = std::string(48, 'k');
+    request.authorization = "Bearer invalid";
+    auto result = pipeline.authenticate(request);
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code,
+              drogular::security::AuthenticationErrorCode::InvalidCredentials);
+}
+
+TEST(AuthSampleMultiMethodTests, ExistingSessionWorksWithoutExplicitHeaders) {
+    drogular::security::AuthenticationPipeline pipeline;
+    pipeline.add(std::make_shared<DemoAuthenticationAdapter>(
+        std::make_shared<AuthService>()));
+    CredentialRequest request;
+    request.sessionUser = "admin";
+    const auto result = pipeline.authenticate(request);
+    ASSERT_TRUE(result);
+    ASSERT_TRUE(result->principal());
+    EXPECT_EQ(result->principal()->id().subject, "admin");
 }

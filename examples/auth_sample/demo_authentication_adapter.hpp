@@ -21,6 +21,11 @@ public:
         const drogular::security::AuthenticationRequest& request) const override
     {
         namespace sec = drogular::security;
+        // Explicit API credentials take precedence over a browser session.
+        // Otherwise an existing cookie could mask an invalid bearer token/key.
+        if (request.header("Authorization") || request.header("X-API-Key")) {
+            return std::optional<sec::SecurityContext>{};
+        }
         const auto subject = request.sessionValue("username");
         if (!subject) {
             return std::optional<sec::SecurityContext>{};

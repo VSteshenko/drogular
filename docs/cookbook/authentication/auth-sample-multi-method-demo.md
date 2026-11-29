@@ -59,3 +59,17 @@ development. No token should appear in URLs, HTML, snapshots or log output.
 The `/authentication-methods` page explains the flows. Browser navigation
 cannot attach custom API Key or Bearer headers; use the local curl examples.
 OAuth2 Authorization Code + PKCE and OpenID Connect are intentionally deferred.
+
+## Multiple credentials and precedence
+
+AuthSample chooses an **explicit** `Authorization: Bearer ...` or
+`X-API-Key` header over a browser session. An existing `session_id` cookie
+must not mask an invalid token or API key. Both explicit credential headers in
+one request are rejected as ambiguous (`401` on protected routes). Without
+explicit headers, the existing session authentication remains unchanged.
+
+This policy is implemented by the **demo adapters**, not automatically by
+Drogular Core's ordered `AuthenticationPipeline`: applications combining
+multiple authentication mechanisms must specify and test their own credential
+precedence. Do not copy the browser-session precedence into production without
+reviewing downgrade and credential-confusion scenarios.

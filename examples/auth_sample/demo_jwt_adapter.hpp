@@ -33,7 +33,13 @@ public:
         const drogular::security::AuthenticationRequest& request) const override {
         namespace sec = drogular::security;
         auto authorization = request.header("Authorization");
-        if (!authorization) return std::optional<sec::SecurityContext>{};
+        if (!authorization) {
+            return std::optional<sec::SecurityContext>{};
+        }
+        if (request.header("X-API-Key")) {
+            return drogular::Unexpected{sec::AuthenticationError{
+                sec::AuthenticationErrorCode::InvalidCredentials}};
+        }
         constexpr std::string_view prefix = "Bearer ";
         if (authorization->size() < prefix.size() ||
             authorization->substr(0, prefix.size()) != prefix

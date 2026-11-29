@@ -33,7 +33,9 @@ public:
         if (!key) {
             return std::optional<sec::SecurityContext>{};
         }
-        if (!enabled_ || key->empty()) {
+        // Reject ambiguous explicit credentials rather than selecting whichever
+        // adapter happens to be registered first.
+        if (request.header("Authorization") || !enabled_ || key->empty()) {
             return drogular::Unexpected{
                 sec::AuthenticationError{
                     sec::AuthenticationErrorCode::InvalidCredentials

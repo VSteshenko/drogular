@@ -20,6 +20,7 @@ production-secure. Verify application-level protections independently.
 
 - Anonymous requests to protected routes yield 401; missing permissions from an authenticated Principal yield 403.
 - Invalid credentials, malformed adapter results, exceptions, and provider failures cannot fall through to a less strict adapter.
+- In a multi-method application, explicit invalid bearer/API key credentials cannot be bypassed by a valid cookie session; ambiguous simultaneous credentials are rejected.
 - Reauthentication clears any previously bound Principal before evaluating new credentials, including when a previously authenticated request state is deliberately reused.
 - An unverified session cookie cannot create a Principal; session attributes cannot silently elevate permissions.
 - Request identity never crosses into a separate request; passing a Principal to a background Job is explicit and preserves only identity, not authorization.
