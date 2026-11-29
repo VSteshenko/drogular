@@ -88,7 +88,7 @@ The repository includes focused examples for individual framework capabilities a
 | Example | Demonstrates |
 |---------|--------------|
 | `todo_pwa` | Components, state management, forms, validation, and PWA support |
-| `auth_sample` | Authentication and protected pages |
+| `auth_sample` | Sessions, Principal, protected pages, optional API Key/JWT demo and Authorization Playground |
 | `repository_sample` | Repository abstraction and dependency injection |
 | `developer_tools` | Extending application inspection and Developer Tools |
 | `portal_demo` | Complete reference application architecture, Interactions, UI, and Offline Read Models |

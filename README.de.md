@@ -114,7 +114,7 @@ PortalDemo ist keine Sammlung isolierter Beispiele, sondern zeigt, wie diese Fun
 | Beispiel | Demonstrierte Funktionen |
 |----------|--------------------------|
 | TodoPWA | Komponenten, Zustandsverwaltung, Formulare und Validierung |
-| Auth Sample | Authentifizierung und Sitzungen |
+| Auth Sample | Sessions, Principal, Rollen/Berechtigungen, optionale API-Schlüssel/JWTs und Authorization Playground |
 | Developer Tools | Erweiterung der Entwicklerwerkzeug-Plattform |
 | Repository Sample | Repository-Muster und Datenzugriff |
 | System Monitor PWA | Serverseitig gerenderte Live-Fragmente, PWA-Verhalten und Fernüberwachung von System und Hardware |
@@ -197,15 +197,18 @@ Die Anleitung [Getting Started](docs/getting-started/README.md) erläutert die e
 
 ---
 
-## Neu in Version 0.26
+## Neu in Version 0.27
 
-Drogular 0.26 ergänzt eine unabhängige Job Runtime mit Fortschritt, Abbruch,
-fortsetzbarer Pause mit erneuter Einreihung, typisierten Ergebnissen, Job Registry
-und SSE-Ereignissen. JobsDemo verwendet den gemeinsamen Browser-JobClient.
-Developer Tools bietet Job-Diagnostik sowie unabhängige CPU-/RSS-Verläufe.
+Drogular 0.27 ergänzt rekursive statische Dateiregistrierungen, optionale
+Liveness-/Readiness-Endpunkte, unveränderliche Principal-Identitäten,
+typisierte Claims, einen Identitätskontext für Requests und Jobs sowie
+Authentication Adapter, HTTP-Zugriffsrichtlinien und Rollen-/Berechtigungsprüfungen.
+Die Entwicklerwerkzeuge zeigen Health- und Authentifizierungskonfigurationen.
+AuthSample demonstriert Sessions, optionale API-Schlüssel und HS256-JWTs
+sowie einen interaktiven Authorization Playground. API-Key- und JWT-Adapter
+sind Lernbeispiele und keine produktionsreifen Identity Provider.
 
-Details, Kompatibilitätshinweise und Einschränkungen stehen in
-[RELEASE_NOTES_0.26.md](RELEASE_NOTES_0.26.md).
+Weitere Hinweise zu Kompatibilität und Sicherheit stehen in [RELEASE_NOTES_0.27.md](RELEASE_NOTES_0.27.md).
 
 ---
 
@@ -219,18 +222,11 @@ Details, Kompatibilitätshinweise und Einschränkungen stehen in
 - 🚀 [PortalDemo – Referenzanwendung](examples/portal_demo/)
 - 🛍 [Mini Store – Referenzanwendung](examples/mini_store/)
 - ⚙️ [JobsDemo – Referenzanwendung](examples/jobs_demo/README.md)
+- 🔐 [AuthSample – Authentifizierungsmethoden](docs/cookbook/authentication/auth-sample-multi-method-demo.md)
 
 ---
 
 ## Roadmap
-
-### 0.27 — Health, Readiness und Authentifizierungskontext
-
-Betriebliche Grundlagen und Identitätskontext bereitstellen, die Anwendungen wie Atlasys für den Produktivbetrieb benötigen.
-
-- Standardisierte Health- und Readiness-Endpunkte mit erweiterbaren anwendungsspezifischen Prüfungen hinzufügen
-- Das Authentifizierungsmodell um einen umfangreicheren Principal-/Authentifizierungskontext für die Autorisierung von Anwendungen und Diensten erweitern
-- `AuthSample` erweitern, um Principal-Daten, Authentifizierungsstatus, autorisierungsbezogene Nutzung und neue Auth-Erweiterungspunkte zu demonstrieren
 
 ### 0.28 — Audit und Metriken
 

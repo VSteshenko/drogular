@@ -114,7 +114,7 @@ Rather than being a collection of isolated examples, PortalDemo shows how these 
 | Example | Demonstrates |
 |----------|--------------|
 | TodoPWA | Components, State Management, Forms & Validation |
-| Auth Sample | Authentication & Sessions |
+| Auth Sample | Sessions, Principal, role/permission policies, optional API Key/JWT, Authorization Playground |
 | Developer Tools | Extending the Developer Tools platform |
 | Repository Sample | Repository pattern and data access |
 | System Monitor PWA | Live server-rendered fragments, PWA behavior, and remote/system hardware monitoring |
@@ -199,14 +199,17 @@ The [Getting Started](docs/getting-started/README.md) guide adds the required CM
 
 ---
 
-## What's New in 0.26
+## What's New in 0.27
 
-Drogular 0.26 adds an independent Job Runtime with progress, cancellation,
-resumable pause/requeue, typed results, job registration and SSE events.
-JobsDemo demonstrates the shared browser JobClient, and Developer Tools adds
-Job Diagnostics plus independent CPU/RSS history and resource charts.
+Drogular 0.27 adds recursive static file registrations; opt-in liveness and
+readiness endpoints; immutable Principal and typed claims; request and job
+identity context; composable Authentication Adapters, HTTP route policies,
+and role/permission authorization; plus health/authentication inspection.
+AuthSample demonstrates cookie sessions, optional API Key and HS256 JWT
+credentials, and an interactive Authorization Playground. API Key/JWT
+adapters are educational examples, not production identity providers.
 
-See [RELEASE_NOTES_0.26.md](RELEASE_NOTES_0.26.md) for the complete release highlights, compatibility notes, and limitations.
+See [RELEASE_NOTES_0.27.md](RELEASE_NOTES_0.27.md) for highlights, compatibility and security limitations.
 
 ---
 
@@ -220,18 +223,11 @@ See [RELEASE_NOTES_0.26.md](RELEASE_NOTES_0.26.md) for the complete release high
 - 🚀 [PortalDemo Reference Application](examples/portal_demo/)
 - 🛍 [Mini Store Reference Application](examples/mini_store/)
 - ⚙️ [JobsDemo Reference Application](examples/jobs_demo/README.md)
+- 🔐 [AuthSample Authentication Methods](docs/cookbook/authentication/auth-sample-multi-method-demo.md)
 
 ---
 
 ## Roadmap
-
-### 0.27 — Health, Readiness & Authentication Context
-
-Add the operational and identity foundations required by applications such as Atlasys when running as production services.
-
-- Add first-class health and readiness endpoints with extensible application checks
-- Extend the authentication model with a richer Principal/authentication context for application and service authorization
-- Extend `AuthSample` to demonstrate Principal data, authentication state, authorization-oriented usage, and the new auth extension points
 
 ### 0.28 — Audit & Metrics
 
