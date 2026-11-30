@@ -22,9 +22,9 @@ TEST(SystemMonitorPwaIdentityRoutesTests, RegistersNestedIconDirectoryAsStaticMa
         std::filesystem::path(DROGULAR_SOURCE_DIR) /
         "examples/system_monitor_pwa/main.cpp");
 
-    EXPECT_NE(main.find("\"/assets/icons\""), std::string::npos);
+    EXPECT_NE(main.find("\"/assets\""), std::string::npos);
     EXPECT_NE(
-        main.find("\"examples/system_monitor_pwa/public/icons\""),
+        main.find("\"examples/system_monitor_pwa/public\""),
         std::string::npos
     );
 }
