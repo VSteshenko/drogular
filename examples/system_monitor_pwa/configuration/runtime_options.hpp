@@ -15,6 +15,7 @@ struct RuntimeOptions {
     MonitorTarget target{MonitorTarget::local()};
     std::vector<std::uint32_t> i2cScanBuses;
     bool showHelp{false};
+    std::uint16_t httpPort{8080};
 };
 
 using EnvironmentLookup =

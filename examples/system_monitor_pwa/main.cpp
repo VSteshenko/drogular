@@ -1,3 +1,4 @@
+#include "../common/demo_startup.hpp"
 #include "actions/gpio_fragment_action.hpp"
 #include "actions/hardware_fragment_action.hpp"
 #include "actions/gpio_status_action.hpp"
@@ -218,6 +219,7 @@ int main(int argc, const char* argv[]) {
     }
 
     drogular::App app;
+    app.enableHealthEndpoints();
 
     app.expressionFunction(
         "t",
@@ -235,10 +237,8 @@ int main(int argc, const char* argv[]) {
        .templateCache(false)
        .staticFiles(
            "/assets",
-           "examples/system_monitor_pwa/public")
-       .staticFiles(
-           "/assets/icons",
-           "examples/system_monitor_pwa/public/icons")
+           "examples/system_monitor_pwa/public",
+           true)
        .staticFileCacheProfile(drogular::StaticFileCacheProfile::Development)
        .serviceWorker("examples/system_monitor_pwa/public/service-worker.js")
        .offlinePage<system_monitor::OfflinePage>()
@@ -286,5 +286,7 @@ int main(int argc, const char* argv[]) {
     app.get<system_monitor::SpiStatusAction>("/api/spi");
     app.get<system_monitor::UartFragmentAction>("/fragments/uart");
     app.get<system_monitor::UartStatusAction>("/api/uart");
-    app.run(8080);
+
+    drogular::examples::printDemoBanner(std::cout, "System Monitor PWA", options.httpPort, "");
+    app.run(options.httpPort);
 }

@@ -1,5 +1,6 @@
 add_executable(drogular_tests
     core/core_app_tests.cpp
+    core/core_demo_startup_tests.cpp
     core/core_expected_tests.cpp
     core/core_principal_tests.cpp
     core/core_principal_claims_tests.cpp
@@ -479,3 +480,24 @@ add_test(
     NAME drogular_job_pause_smoke
     COMMAND drogular_job_pause_smoke
 )
+
+# Real HTTP routing regression: resolver-only tests cannot detect 404s caused
+# by Drogon route matching. Uses a separate process to avoid global app state.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_executable(drogular_static_files_http_server
+        http_static_files_server.cpp
+    )
+    target_link_libraries(drogular_static_files_http_server
+        PRIVATE Drogular::drogular
+    )
+    add_test(
+        NAME drogular_static_files_http_smoke
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/http_static_files_smoke.py"
+            "$<TARGET_FILE:drogular_static_files_http_server>"
+    )
+    set_tests_properties(drogular_static_files_http_smoke
+        PROPERTIES TIMEOUT 25
+    )
+endif()

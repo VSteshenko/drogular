@@ -211,6 +211,20 @@ adapters are educational examples, not production identity providers.
 
 See [RELEASE_NOTES_0.27.md](RELEASE_NOTES_0.27.md) for highlights, compatibility and security limitations.
 
+## 0.27.1 — Static Files Hotfix
+
+Recursive static mappings now serve both direct children (including root-level
+assets) and nested files. Non-recursive mappings are unchanged.
+See [release notes](RELEASE_NOTES_0.27.md).
+
+### 0.27.1 Example startup and health
+
+All eight examples support command-line startup (including HTTP port selection) and expose opt-in `/health/live` 
+and `/health/ready`. See [Example startup and health](docs/cookbook/examples-cli-health.md). The static files HTTP regression test is retained;
+temporary diagnostics have been removed.
+
+Startup banners in the eight examples show the configured HTTP port and browser URL. See [Example startup and health](docs/cookbook/examples-cli-health.md).
+
 ---
 
 ## Documentation

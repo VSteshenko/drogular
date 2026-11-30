@@ -210,6 +210,22 @@ sind Lernbeispiele und keine produktionsreifen Identity Provider.
 
 Weitere Hinweise zu Kompatibilität und Sicherheit stehen in [RELEASE_NOTES_0.27.md](RELEASE_NOTES_0.27.md).
 
+## 0.27.1 — Hotfix für statische Dateien
+
+Rekursive Zuordnungen liefern wieder sowohl direkt enthaltene Dateien
+(einschließlich Dateien im Stammverzeichnis) als auch verschachtelte Dateien aus.
+Nicht rekursive Zuordnungen bleiben unverändert.
+Siehe [Release Notes](RELEASE_NOTES_0.27.md).
+
+### 0.27.1 Beispielstart und Health
+
+Alle acht Beispiele bieten Kommandozeilenoptionen (einschließlich HTTP-Port) sowie `/health/live` und `/health/ready`. 
+Siehe [Startoptionen und Health](docs/cookbook/examples-cli-health.md). Der HTTP-Regressionstest für statische Dateien 
+bleibt erhalten; temporäre Diagnostik wurde entfernt.
+
+Startbanner in allen acht Beispielen zeigen den konfigurierten HTTP-Port und die Browser-URL. 
+Siehe [Startoptionen und Health](docs/cookbook/examples-cli-health.md).
+
 ---
 
 ## Dokumentation

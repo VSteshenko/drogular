@@ -306,11 +306,12 @@ void Router::staticFiles(
             ? services_->options()
             : nullptr;
 
-    // A single capture group provides the entire relative path, including
-    // nested segments. The resolver remains the security boundary.
-    const auto pattern =
-        "^" + regexEscape(normalizedPrefix) +
-        (recursive ? "/(.+)$" : "/([^/]+)$");
+    // In recursive mode the regex route handles nested paths only.
+    // Direct children must keep the original parameterized route: relying on
+    // registerHandlerViaRegex for those requests regressed root-level assets.
+    // The resolver remains the security boundary for both routes.
+    const auto nestedPattern =
+        "^" + regexEscape(normalizedPrefix) + "/(.+/.+)$";
 
     auto handler = [rootDirectory, options, recursive](
             const drogon::HttpRequestPtr& request,
@@ -393,14 +394,22 @@ void Router::staticFiles(
             callback(response);
         };
 
+    // Drogon's handler registration may preserve a callable passed as an
+    // lvalue by reference. Passing the local handler here would leave a
+    // dangling reference after staticFiles() returns (including its captured
+    // root directory). Give each registered route its own rvalue callable.
+    auto nestedHandler = handler;
+    drogon::app().registerHandler(
+        normalizedPrefix + "/{filePath}",
+        std::move(handler),
+        {drogon::Get}
+    );
+
     if (recursive) {
         drogon::app().registerHandlerViaRegex(
-            pattern, handler, {drogon::Get}
-        );
-    } else {
-        // Retain the original route registration and its precedence.
-        drogon::app().registerHandler(
-            normalizedPrefix + "/{filePath}", handler, {drogon::Get}
+            nestedPattern,
+            std::move(nestedHandler),
+            {drogon::Get}
         );
     }
 }

@@ -156,3 +156,16 @@ TEST(RuntimeOptionsTests, HelpDocumentsOverridePrecedence) {
     EXPECT_NE(help.find("--i2c-scan-buses <list>"), std::string::npos);
     EXPECT_NE(help.find("SYSTEM_MONITOR_TARGET"), std::string::npos);
 }
+
+TEST(RuntimeOptionsTests, HttpPortCanOverrideEnvironment) {
+    const char* argv[] = {"system_monitor_pwa", "--port=8099"};
+    const auto options = system_monitor::parseRuntimeOptions(
+        2, argv, environmentWith({{"SYSTEM_MONITOR_HTTP_PORT", "8088"}}));
+    EXPECT_EQ(options.httpPort, 8099);
+}
+
+TEST(RuntimeOptionsTests, RejectsInvalidHttpPort) {
+    const char* argv[] = {"system_monitor_pwa", "--port", "65536"};
+    EXPECT_THROW(system_monitor::parseRuntimeOptions(
+        3, argv, environmentWith({})), std::invalid_argument);
+}

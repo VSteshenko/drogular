@@ -1,3 +1,4 @@
+#include "../common/demo_startup.hpp"
 #include "data/mini_store_store.hpp"
 #include "pages/staff_home_page.hpp"
 #include "pages/storefront_home_page.hpp"
@@ -29,8 +30,25 @@
 #include <drogular/session_store.hpp>
 #include <drogular/translation_provider.hpp>
 
-int main() {
+#include <exception>
+#include <iostream>
+
+int main(int argc, char* argv[]) {
+    drogular::examples::DemoStartupOptions startup{8083, false};
+    try {
+        startup = drogular::examples::parseDemoOptions(argc, argv, 8083);
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << '\n';
+        drogular::examples::printDemoHelp(std::cerr, "mini_store", 8083);
+        return 1;
+    }
+    if (startup.showHelp) {
+        drogular::examples::printDemoHelp(std::cout, "mini_store", 8083);
+        return 0;
+    }
+
     drogular::App app;
+    app.enableHealthEndpoints();
 
     app.ui()
        .interactions()
@@ -95,6 +113,7 @@ int main() {
     app.action<MiniStoreUpdateCartAction>("/cart/update");
     app.action<MiniStoreCheckoutAction>("/checkout/place");
 
-    app.run(8083);
+    drogular::examples::printDemoBanner(std::cout, "Mini Store", startup.port, "");
+    app.run(startup.port);
     return 0;
 }

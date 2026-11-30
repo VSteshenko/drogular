@@ -1,3 +1,4 @@
+#include "../common/demo_startup.hpp"
 #include "admin_page.hpp"
 #include "authentication_methods_page.hpp"
 #include "authorization_playground_page.hpp"
@@ -20,12 +21,27 @@
 #include <memory>
 #include <cstdlib>
 #include <string>
+#include <exception>
+#include <iostream>
 
 #include <drogon/drogon.h>
 
-int main()
-{
+int main(int argc, char* argv[]) {
+    drogular::examples::DemoStartupOptions startup{8081, false};
+    try {
+        startup = drogular::examples::parseDemoOptions(argc, argv, 8081);
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << '\n';
+        drogular::examples::printDemoHelp(std::cerr, "auth_sample", 8081);
+        return 1;
+    }
+    if (startup.showHelp) {
+        drogular::examples::printDemoHelp(std::cout, "auth_sample", 8081);
+        return 0;
+    }
+
     drogular::App app;
+    app.enableHealthEndpoints();
 
     app.staticFiles(
         "/assets",
@@ -78,7 +94,8 @@ int main()
     app.action<LoginAction>("/login");
     app.action<LogoutAction>("/logout");
 
-    app.run(8081);
+    drogular::examples::printDemoBanner(std::cout, "AuthSample", startup.port, "/authentication-methods");
+    app.run(startup.port);
 
     return 0;
 }

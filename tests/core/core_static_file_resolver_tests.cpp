@@ -127,3 +127,20 @@ TEST(CoreStaticFileResolverTests, RejectsSymlinkLeavingRoot) {
     std::filesystem::remove_all(root);
     std::filesystem::remove_all(outside);
 }
+
+TEST(CoreStaticFileResolverTests, RecursiveModeServesDirectAndNestedFiles) {
+    const auto root = createDirectory("drogular_static_recursive_direct_root");
+    std::filesystem::create_directories(root / "css");
+    writeFile(root / "index.html", "home");
+    writeFile(root / "favicon.ico", "icon");
+    writeFile(root / "css" / "site.css", "css");
+
+    drogular::StaticFileResolver resolver(root);
+    EXPECT_TRUE(resolver.resolve("index.html", true).has_value());
+    EXPECT_TRUE(resolver.resolve("favicon.ico", true).has_value());
+    EXPECT_TRUE(resolver.resolve("css/site.css", true).has_value());
+    EXPECT_FALSE(resolver.resolve("missing.txt", true).has_value());
+    EXPECT_FALSE(resolver.resolve("../secret.txt", true).has_value());
+
+    std::filesystem::remove_all(root);
+}

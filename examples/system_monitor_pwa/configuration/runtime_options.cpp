@@ -15,6 +15,7 @@ struct RawOptions {
     std::optional<std::string> target;
     std::optional<std::string> sshHost;
     std::optional<std::string> sshPort;
+    std::optional<std::string> httpPort;
     std::optional<std::string> sshUser;
     std::optional<std::string> sshIdentityFile;
     std::optional<std::string> sshKnownHostsFile;
@@ -37,6 +38,7 @@ void loadEnvironment(RawOptions& options, const EnvironmentLookup& environment) 
     options.target = environment("SYSTEM_MONITOR_TARGET");
     options.sshHost = environment("SYSTEM_MONITOR_SSH_HOST");
     options.sshPort = environment("SYSTEM_MONITOR_SSH_PORT");
+    options.httpPort = environment("SYSTEM_MONITOR_HTTP_PORT");
     options.sshUser = environment("SYSTEM_MONITOR_SSH_USER");
     options.sshIdentityFile = environment("SYSTEM_MONITOR_SSH_IDENTITY_FILE");
     options.sshKnownHostsFile = environment("SYSTEM_MONITOR_SSH_KNOWN_HOSTS_FILE");
@@ -99,6 +101,8 @@ void applyCommandLine(
             options.target = value();
         } else if (name == "--ssh-host") {
             options.sshHost = value();
+        } else if (name == "--port") {
+            options.httpPort = value();
         } else if (name == "--ssh-port") {
             options.sshPort = value();
         } else if (name == "--ssh-user") {
@@ -130,6 +134,20 @@ void applyCommandLine(
             "SSH port (--ssh-port / SYSTEM_MONITOR_SSH_PORT) must be between 1 and 65535");
     }
 
+    return static_cast<std::uint16_t>(port);
+}
+
+[[nodiscard]] std::uint16_t parseHttpPort(const std::optional<std::string>& value) {
+    if (!value.has_value()) {
+        return 8080;
+    }
+    unsigned int port = 0;
+    const std::string_view text(*value);
+    const auto [end, error] =
+        std::from_chars(text.data(), text.data() + text.size(), port);
+    if (error != std::errc{} || end != text.data() + text.size() || port == 0 || port > 65535) {
+        throw std::invalid_argument("HTTP port (--port / SYSTEM_MONITOR_HTTP_PORT) must be between 1 and 65535");
+    }
     return static_cast<std::uint16_t>(port);
 }
 
@@ -173,6 +191,7 @@ void applyCommandLine(
 [[nodiscard]] RuntimeOptions finalizeOptions(const RawOptions& raw) {
     RuntimeOptions options;
     options.showHelp = raw.showHelp;
+    options.httpPort = parseHttpPort(raw.httpPort);
     options.i2cScanBuses = parseI2cScanBuses(raw.i2cScanBuses);
 
     const std::string target = raw.target.value_or("local");
@@ -231,6 +250,7 @@ std::string runtimeOptionsHelp(std::string_view executableName) {
         << "Usage: " << executableName << " [options]\n\n"
         << "Command-line options override matching environment variables.\n\n"
         << "Options:\n"
+        << "  --port <port>                HTTP port (default: 8080)\n"
         << "  --target <local|ssh>          Monitoring target\n"
         << "  --ssh-host <host>             Remote SSH hostname or address\n"
         << "  --ssh-port <port>             Remote SSH port (default: 22)\n"
@@ -240,6 +260,7 @@ std::string runtimeOptionsHelp(std::string_view executableName) {
         << "  --i2c-scan-buses <list>       Comma-separated buses allowed for active scan\n"
         << "  -h, --help                    Show this help and exit\n\n"
         << "Environment variables:\n"
+        << "  SYSTEM_MONITOR_HTTP_PORT\n"
         << "  SYSTEM_MONITOR_TARGET\n"
         << "  SYSTEM_MONITOR_SSH_HOST\n"
         << "  SYSTEM_MONITOR_SSH_PORT\n"

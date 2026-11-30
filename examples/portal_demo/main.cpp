@@ -96,6 +96,7 @@ int main(
     }
 
     drogular::App app;
+    app.enableHealthEndpoints();
 
     app.ui()
        .offlineReadModels()

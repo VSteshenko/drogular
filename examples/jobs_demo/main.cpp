@@ -32,6 +32,7 @@ int main(int argc, char* argv[]) {
     }
 
     drogular::App app;
+    app.enableHealthEndpoints();
     app.templateRoot("examples/jobs_demo/templates")
        .templateCache(false)
        .jobClient()

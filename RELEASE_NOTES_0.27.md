@@ -1,3 +1,20 @@
+# Drogular 0.27.1 — Hotfix Release Notes
+
+**Version:** 0.27.1
+
+## Fix: root-level static files and handler lifetime
+
+- Fix the lifetime of Drogon HTTP handlers registered for static files by passing owned rvalue callables; this prevents corrupted captured root paths and HTTP 404 responses.
+- Restore serving direct children (`index.html`, `favicon.ico`, CSS/JS assets)
+  when a static file mapping is registered with `recursive=true`.
+- Preserve nested paths in recursive mode and preserve the original behavior
+  of non-recursive mappings (`recursive=false`).
+- Retain real HTTP regression coverage for root-level and nested assets (GET 200/404 and body checks), plus health endpoints.
+- Remove temporary `DG_STATIC_FILES_TRACE` logging and `/__probe/*` routes.
+- Add consistent HTTP CLI port/help support across the eight examples and enable opt-in health/live and health/ready endpoints in each.
+- No automatic external dependency probes: readiness is healthy when no checks are registered.
+- No changes to the authentication, health, or diagnostics public APIs.
+
 # Drogular 0.27.0 — Release Notes
 
 **Version:** 0.27.0
